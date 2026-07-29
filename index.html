@@ -1,0 +1,1298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>🎁 A Special Gift For You</title>
+    <meta name="description" content="Someone has sent you a very special birthday surprise!">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/Draggable.min.js"></script>
+    <style>
+        /* ===== RIBBON OPENING ANIMATION ===== */
+        .ribbon-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 9999; pointer-events: all;
+        }
+        .ribbon-left, .ribbon-right {
+            position: absolute; top: 0; width: 50%; height: 100%;
+            will-change: transform;
+        }
+        .ribbon-left {
+            left: 0;
+            background: linear-gradient(135deg, #8B1A4A, #C41E3A, #8B1A4A);
+            transform-origin: left center;
+        }
+        .ribbon-right {
+            right: 0;
+            background: linear-gradient(225deg, #8B1A4A, #C41E3A, #8B1A4A);
+            transform-origin: right center;
+        }
+        .ribbon-left::after, .ribbon-right::after {
+            content: ''; position: absolute; top: 0; width: 100%; height: 100%;
+            background: repeating-linear-gradient(
+                45deg,
+                transparent,
+                transparent 20px,
+                rgba(255,215,0,0.08) 20px,
+                rgba(255,215,0,0.08) 22px
+            );
+        }
+        .ribbon-center-line {
+            position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+            width: 6px; height: 100%;
+            background: linear-gradient(180deg, #FFD700, #FFA500, #FFD700);
+            z-index: 10001;
+            box-shadow: 0 0 20px rgba(255,215,0,0.6), 0 0 40px rgba(255,215,0,0.3);
+        }
+        .ribbon-bow {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            z-index: 10002; font-size: 80px;
+            filter: drop-shadow(0 0 30px rgba(255,215,0,0.5));
+            will-change: transform, opacity;
+        }
+        .ribbon-text {
+            position: absolute; top: 30%; left: 50%; transform: translate(-50%, -50%);
+            z-index: 10002; font-family: 'Playfair Display', serif;
+            font-size: clamp(20px, 5vw, 36px); color: #FFD700;
+            text-align: center; white-space: nowrap;
+            text-shadow: 0 0 20px rgba(255,215,0,0.5);
+            will-change: opacity;
+        }
+
+        /* ===== NO BUTTON SAD SCREEN ===== */
+        .sad-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 9998; display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            background: rgba(26, 16, 53, 0.95); backdrop-filter: blur(20px);
+            opacity: 0; pointer-events: none;
+            will-change: opacity;
+        }
+        .sad-overlay.show {
+            opacity: 1; pointer-events: auto;
+        }
+        .sad-emoji {
+            font-size: 80px; margin-bottom: 20px;
+            animation: sadBounce 2s ease-in-out infinite;
+        }
+        @keyframes sadBounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        .sad-text {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(24px, 5vw, 40px);
+            background: linear-gradient(135deg, #E8B4B8, #FFD700);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+            margin-bottom: 30px; text-align: center; padding: 0 20px;
+        }
+        .btn-back {
+            padding: 16px 48px; border: none; border-radius: 50px;
+            font-family: 'DM Sans', sans-serif; font-size: 18px; font-weight: 700;
+            cursor: pointer;
+            background: linear-gradient(135deg, var(--gold), #FFA500);
+            color: #1a1035;
+            box-shadow: 0 0 30px rgba(255,215,0,0.4), 0 4px 15px rgba(0,0,0,0.3);
+            transition: transform 0.2s;
+        }
+        .btn-back:hover { transform: scale(1.05); }
+
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --bg: #1a1035;
+            --gold: #FFD700;
+            --rose: #E8B4B8;
+            --text: #FFF8F0;
+            --card-bg: rgba(255,255,255,0.1);
+        }
+
+        html, body {
+            width: 100%; height: 100%; overflow-x: hidden;
+            background: var(--bg); color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+        h1, h2, h3 { font-family: 'Playfair Display', serif; }
+
+        /* ===== CANVAS ===== */
+        #particles {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 0; pointer-events: none;
+        }
+
+        /* ===== SCREENS ===== */
+        .screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            z-index: 1; opacity: 0; pointer-events: none;
+            will-change: transform, opacity; overflow: hidden;
+        }
+        .screen.active { opacity: 1; pointer-events: auto; }
+
+        /* ===== BUTTONS ===== */
+        .btn-pill {
+            padding: 16px 48px; border: none; border-radius: 50px;
+            font-family: 'DM Sans', sans-serif; font-size: 18px; font-weight: 700;
+            cursor: pointer; min-height: 48px; min-width: 48px;
+            will-change: transform; transition: transform 0.2s;
+        }
+        .btn-pill:hover { transform: scale(1.05); }
+
+        .btn-yes {
+            background: linear-gradient(135deg, var(--gold), #FFA500);
+            color: #1a1035;
+            box-shadow: 0 0 30px rgba(255,215,0,0.4), 0 4px 15px rgba(0,0,0,0.3);
+            animation: glow 2s ease-in-out infinite;
+        }
+        .btn-no {
+            background: rgba(255,255,255,0.12); color: var(--text);
+            backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+            will-change: transform; z-index: 5;
+        }
+
+        @keyframes glow {
+            0%,100% { box-shadow: 0 0 30px rgba(255,215,0,0.4), 0 4px 15px rgba(0,0,0,0.3); }
+            50%     { box-shadow: 0 0 60px rgba(255,215,0,0.7), 0 4px 20px rgba(0,0,0,0.3); }
+        }
+
+        .btn-group { display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; align-items: center; }
+
+        /* ===== SCREEN 1 ===== */
+        #screen1 .gift-svg {
+            width: 150px; height: 150px; margin-bottom: 30px;
+            will-change: transform;
+            filter: drop-shadow(0 10px 40px rgba(255,215,0,0.35));
+        }
+        #screen1 h1 {
+            font-size: clamp(26px, 6vw, 48px); text-align: center; margin-bottom: 12px; padding: 0 20px;
+            background: linear-gradient(135deg, var(--text), var(--gold));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+        }
+        #screen1 .subtitle { font-size: clamp(16px, 4vw, 22px); opacity: 0.8; margin-bottom: 40px; }
+
+        .sparkle-container {
+            position: absolute; width: 220px; height: 220px; pointer-events: none;
+        }
+        .sparkle {
+            position: absolute; width: 4px; height: 4px;
+            background: var(--gold); border-radius: 50%;
+            will-change: transform, opacity;
+        }
+
+        /* ===== SCREEN 2 — BOXES ===== */
+        .box-tower {
+            display: flex; flex-direction: column; align-items: center;
+            cursor: pointer; gap: 0; position: relative;
+        }
+
+        .gift-box-wrapper {
+            position: relative; will-change: transform, opacity;
+            display: flex; flex-direction: column; align-items: center;
+        }
+
+        .gift-box-lid {
+            position: relative; border-radius: 6px 6px 2px 2px;
+            will-change: transform, opacity; z-index: 2;
+        }
+        .gift-box-body {
+            position: relative; border-radius: 4px 4px 6px 6px;
+            margin-top: -2px;
+        }
+        /* 3D side effect */
+        .gift-box-body::after {
+            content: ''; position: absolute; right: -8px; top: 4px;
+            width: 8px; height: calc(100% - 4px);
+            background: rgba(0,0,0,0.25);
+            transform: skewY(-6deg); border-radius: 0 3px 3px 0;
+        }
+        .gift-box-lid::after {
+            content: ''; position: absolute; right: -6px; top: 3px;
+            width: 6px; height: calc(100% - 3px);
+            background: rgba(0,0,0,0.2);
+            transform: skewY(-8deg); border-radius: 0 3px 3px 0;
+        }
+
+        .ribbon-v {
+            position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+            height: 100%; width: 14px; z-index: 1;
+        }
+        .ribbon-h {
+            position: absolute; top: 50%; left: 0; transform: translateY(-50%);
+            width: 100%; height: 14px; z-index: 1;
+        }
+        .bow {
+            position: absolute; top: -14px; left: 50%; transform: translateX(-50%);
+            width: 44px; height: 22px; z-index: 3;
+        }
+        .bow::before, .bow::after {
+            content: ''; position: absolute; width: 22px; height: 18px;
+            border-radius: 50%; top: 2px;
+        }
+        .bow::before { left: 0; }
+        .bow::after  { right: 0; }
+        .bow-center {
+            position: absolute; width: 12px; height: 12px; border-radius: 50%;
+            top: 5px; left: 50%; transform: translateX(-50%); z-index: 4;
+        }
+
+        /* Box colors */
+        #box1 .gift-box-body { background: linear-gradient(145deg,#8B1A1A,#5C0E0E); width: 260px; height: 180px; box-shadow: inset -8px -4px 20px rgba(0,0,0,0.3), 0 8px 25px rgba(0,0,0,0.5); }
+        #box1 .gift-box-lid  { background: linear-gradient(145deg,#9B2A2A,#6B1515); width: 270px; height: 38px; box-shadow: 0 -2px 10px rgba(0,0,0,0.2); }
+        #box1 .ribbon-v, #box1 .ribbon-h { background: linear-gradient(180deg,#FFE44D,#DAA520); }
+        #box1 .bow::before, #box1 .bow::after { background: linear-gradient(180deg,#FFE44D,#DAA520); }
+        #box1 .bow-center { background: #B8860B; }
+
+        #box2 .gift-box-body { background: linear-gradient(145deg,#1B5E20,#0A3A0E); width: 200px; height: 140px; box-shadow: inset -6px -3px 16px rgba(0,0,0,0.3), 0 6px 20px rgba(0,0,0,0.5); }
+        #box2 .gift-box-lid  { background: linear-gradient(145deg,#2E7D32,#1B5E20); width: 210px; height: 34px; box-shadow: 0 -2px 8px rgba(0,0,0,0.2); }
+        #box2 .ribbon-v, #box2 .ribbon-h { background: linear-gradient(180deg,#E0E0E0,#A0A0A0); }
+        #box2 .bow::before, #box2 .bow::after { background: linear-gradient(180deg,#E0E0E0,#A0A0A0); }
+        #box2 .bow-center { background: #808080; }
+
+        #box3 .gift-box-body { background: linear-gradient(145deg,#1A237E,#0D1240); width: 155px; height: 105px; box-shadow: inset -5px -3px 12px rgba(0,0,0,0.3), 0 5px 15px rgba(0,0,0,0.5); }
+        #box3 .gift-box-lid  { background: linear-gradient(145deg,#283593,#1A237E); width: 165px; height: 28px; box-shadow: 0 -2px 6px rgba(0,0,0,0.2); }
+        #box3 .ribbon-v, #box3 .ribbon-h { background: linear-gradient(180deg,#F0C4C8,#D4949A); }
+        #box3 .bow::before, #box3 .bow::after { background: linear-gradient(180deg,#F0C4C8,#D4949A); }
+        #box3 .bow-center { background: #C07A80; }
+
+        #box4 .gift-box-body { background: linear-gradient(145deg,#2C2C2C,#111); width: 110px; height: 75px; box-shadow: inset -4px -2px 10px rgba(0,0,0,0.4), 0 4px 12px rgba(0,0,0,0.5); }
+        #box4 .gift-box-lid  { background: linear-gradient(145deg,#3A3A3A,#222); width: 120px; height: 24px; box-shadow: 0 -2px 5px rgba(0,0,0,0.2); }
+        #box4 .ribbon-v, #box4 .ribbon-h { background: linear-gradient(180deg,#FFE44D,#DAA520); }
+        #box4 .bow::before, #box4 .bow::after { background: linear-gradient(180deg,#FFE44D,#DAA520); }
+        #box4 .bow-center { background: #B8860B; }
+
+        .speech-bubble {
+            position: absolute; top: 8%; left: 50%; transform: translateX(-50%);
+            background: var(--card-bg); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.2); border-radius: 18px;
+            padding: 16px 24px; font-size: 15px; color: var(--text);
+            max-width: 280px; text-align: center; will-change: transform, opacity; z-index: 10;
+        }
+        .speech-bubble::after {
+            content: ''; position: absolute; bottom: -10px; left: 50%;
+            transform: translateX(-50%) rotate(45deg);
+            width: 16px; height: 16px; background: var(--card-bg);
+            border-right: 1px solid rgba(255,255,255,0.2);
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+
+        /* ===== SCREEN 3 — CAKE SCENE ===== */
+        .scene-container {
+            position: relative;
+            width: min(90vw, 460px); height: min(70vh, 460px);
+            will-change: transform;
+        }
+
+        .dining-table {
+            position: absolute; bottom: 25%; left: 50%; transform: translateX(-50%);
+            width: 200px; height: 110px;
+            background: radial-gradient(ellipse at 40% 40%, #A07828, #7A5A18, #5C420E);
+            border-radius: 50%;
+            box-shadow: 0 18px 35px rgba(0,0,0,0.55), inset 0 -4px 12px rgba(0,0,0,0.25),
+                         inset 0 4px 8px rgba(200,160,80,0.15);
+        }
+        .table-leg {
+            position: absolute; width: 10px; height: 55px;
+            background: linear-gradient(90deg, #5C3D0A, #8B6914, #5C3D0A);
+            border-radius: 2px; bottom: -50px;
+        }
+        .table-leg:nth-child(1) { left: 35px; transform: rotate(-4deg); }
+        .table-leg:nth-child(2) { right: 35px; transform: rotate(4deg); }
+
+        /* People */
+        .person {
+            position: absolute; width: 30px; display: flex; flex-direction: column;
+            align-items: center; will-change: transform; z-index: 3;
+        }
+        .person.idle { animation: breathe 3s ease-in-out infinite; }
+        .person-head {
+            width: 16px; height: 16px; border-radius: 50%;
+            background: radial-gradient(circle at 40% 35%, #FDDCB5, #E8B896);
+            position: relative; z-index: 2;
+        }
+        .person-hair {
+            position: absolute; top: -3px; left: -2px; width: 20px; height: 11px;
+            border-radius: 50% 50% 20% 20%; z-index: 3;
+        }
+        .person-body {
+            width: 18px; height: 20px; border-radius: 9px 9px 5px 5px;
+            margin-top: -4px; position: relative; z-index: 1;
+        }
+        .person-arm-l, .person-arm-r {
+            position: absolute; width: 7px; height: 4px; border-radius: 2px; top: 3px;
+        }
+        .person-arm-l { left: -5px; transform: rotate(-25deg); }
+        .person-arm-r { right: -5px; transform: rotate(25deg); }
+
+        .person-bubble {
+            position: absolute; top: -28px; left: 50%; transform: translateX(-50%);
+            background: white; color: #1a1035; padding: 3px 7px; border-radius: 8px;
+            font-size: 10px; font-weight: 700; white-space: nowrap;
+            will-change: transform, opacity; opacity: 0; z-index: 20;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        @keyframes breathe {
+            0%,100% { transform: translateY(0) scaleY(1); }
+            50%     { transform: translateY(-1px) scaleY(1.03); }
+        }
+        @keyframes wiggle {
+            0%,100% { transform: rotate(0deg) translateX(0); }
+            25%     { transform: rotate(-8deg) translateX(-3px); }
+            75%     { transform: rotate(8deg) translateX(3px); }
+        }
+
+        /* Cake */
+        .cake-area {
+            position: absolute; left: 50%; transform: translateX(-50%);
+            width: 80px; height: 85px; z-index: 5;
+        }
+        .cake { position: relative; width: 100%; height: 100%; }
+
+        .cake-bottom {
+            position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+            width: 72px; height: 36px; border-radius: 4px 4px 8px 8px;
+            background: linear-gradient(180deg, #6B3A1F 0%, #5C3317 40%, #4A2812 100%);
+            box-shadow: inset 0 2px 4px rgba(139,90,43,0.4), 0 3px 8px rgba(0,0,0,0.3);
+        }
+        .cake-top {
+            position: absolute; bottom: 34px; left: 50%; transform: translateX(-50%);
+            width: 54px; height: 28px; border-radius: 4px 4px 6px 6px;
+            background: linear-gradient(180deg, #7A4422 0%, #6B3A1F 40%, #5C3317 100%);
+            box-shadow: inset 0 2px 4px rgba(160,100,50,0.4);
+        }
+        .frosting {
+            position: absolute; left: 50%; transform: translateX(-50%);
+            height: 6px; border-radius: 0 0 3px 3px;
+            background: linear-gradient(180deg, #FFF5E6, #F5DFC4);
+        }
+        .frosting-mid { bottom: 34px; width: 76px; }
+        .frosting-top { bottom: 60px; width: 58px; }
+
+        /* Drips */
+        .drip {
+            position: absolute; width: 5px; border-radius: 0 0 3px 3px;
+            background: linear-gradient(180deg, #FFF5E6, #F5DFC4);
+        }
+
+        .candle {
+            position: absolute; width: 4px; border-radius: 2px 2px 0 0; bottom: 62px;
+        }
+        .candle:nth-of-type(1) { left: 22px; height: 14px; background: var(--gold); }
+        .candle:nth-of-type(2) { left: 38px; height: 16px; background: var(--rose); }
+        .candle:nth-of-type(3) { left: 54px; height: 14px; background: var(--gold); }
+
+        .flame {
+            position: absolute; top: -9px; left: 50%; transform: translateX(-50%);
+            width: 6px; height: 10px;
+            background: radial-gradient(ellipse at bottom, #FFF176, #FFD54F, #FF9800, transparent);
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            animation: flicker 0.4s ease-in-out infinite alternate;
+            filter: blur(0.5px);
+        }
+        @keyframes flicker {
+            0%   { transform: translateX(-50%) scale(1) rotate(-4deg); opacity: 1; }
+            100% { transform: translateX(-50%) scale(1.15) rotate(4deg); opacity: 0.85; }
+        }
+
+        /* Knife */
+        .knife {
+            position: absolute; width: 55px; height: 18px;
+            cursor: grab; z-index: 12; will-change: transform; touch-action: none;
+        }
+        .knife:active { cursor: grabbing; }
+        .knife-blade {
+            position: absolute; left: 0; top: 2px; width: 32px; height: 14px;
+            background: linear-gradient(180deg, #F0F0F0, #C0C0C0, #E0E0E0);
+            clip-path: polygon(0 10%, 100% 30%, 100% 70%, 0 90%);
+        }
+        .knife-handle {
+            position: absolute; right: 0; top: 0; width: 23px; height: 18px;
+            background: linear-gradient(180deg, #6B3A1F, #4A2812);
+            border-radius: 2px 4px 4px 2px;
+        }
+
+        .cake-slice {
+            position: absolute; width: 28px; height: 34px;
+            background: linear-gradient(180deg, #6B3A1F, #4A2812);
+            clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
+            will-change: transform; cursor: grab; z-index: 7; opacity: 0; touch-action: none;
+        }
+        .plate {
+            position: absolute; width: 48px; height: 22px;
+            background: radial-gradient(ellipse, #FAFAFA, #E0E0E0);
+            border-radius: 50%; box-shadow: 0 3px 8px rgba(0,0,0,0.3), inset 0 1px 3px rgba(255,255,255,0.8);
+            opacity: 0; z-index: 4;
+        }
+
+        .drag-hint {
+            position: absolute; bottom: 4%; left: 50%; transform: translateX(-50%);
+            font-size: 14px; text-align: center; animation: pulse 2s ease-in-out infinite;
+        }
+        @keyframes pulse {
+            0%,100% { opacity: 0.5; }
+            50%     { opacity: 1; }
+        }
+
+        .birthday-text {
+            position: absolute; top: 4%; left: 50%; transform: translateX(-50%);
+            font-family: 'Playfair Display', serif; font-size: clamp(22px,5vw,40px);
+            text-align: center; white-space: nowrap;
+            background: linear-gradient(90deg, var(--gold), var(--rose), var(--gold));
+            background-size: 200% auto;
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+            animation: shimmer 2.5s linear infinite;
+            opacity: 0; will-change: transform, opacity; z-index: 20;
+        }
+        @keyframes shimmer {
+            0%   { background-position: -200% center; }
+            100% { background-position: 200% center; }
+        }
+
+        /* ===== SCREEN 4 — RATING ===== */
+        .stars-container { display: flex; gap: 14px; margin: 30px 0; }
+        .star-btn {
+            font-size: 42px; background: none; border: none; cursor: pointer;
+            filter: grayscale(1) brightness(0.4);
+            transition: filter 0.25s, transform 0.25s; will-change: transform;
+            min-width: 48px; min-height: 48px;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .star-btn:hover { filter: grayscale(0) brightness(1) drop-shadow(0 0 12px rgba(255,215,0,0.7)); transform: scale(1.25); }
+        .star-btn.active { filter: grayscale(0) brightness(1) drop-shadow(0 0 12px rgba(255,215,0,0.7)); transform: scale(1.15); }
+
+        /* ===== SCREEN 5 — ENVELOPE ===== */
+        .envelope-wrapper {
+            perspective: 800px; cursor: pointer; min-width: 48px; min-height: 48px;
+        }
+        .envelope {
+            position: relative; width: min(280px, 80vw); height: 180px;
+            animation: bob 3s ease-in-out infinite;
+        }
+        .envelope-body {
+            position: absolute; bottom: 0; width: 100%; height: 130px;
+            background: linear-gradient(145deg, #D4A574, #BA8C5E);
+            border-radius: 0 0 10px 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.35); z-index: 2;
+        }
+        .envelope-flap {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100px;
+            background: linear-gradient(180deg, #C4956A, #AE7F54);
+            clip-path: polygon(0 50px, 50% 100%, 100% 50px, 100% 0, 0 0);
+            transform-origin: top center; z-index: 3; will-change: transform;
+        }
+        .envelope-inner {
+            position: absolute; top: 50px; left: 0; width: 100%; height: 50px;
+            background: #EEDFC0; clip-path: polygon(0 0, 50% 100%, 100% 0); z-index: 1;
+        }
+        .envelope-seal {
+            position: absolute; top: 58%; left: 50%; transform: translate(-50%,-50%);
+            width: 32px; height: 32px; border-radius: 50%;
+            background: radial-gradient(circle, #C0392B, #8E2424);
+            z-index: 4; display: flex; align-items: center; justify-content: center;
+            font-size: 14px; box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+        }
+
+        @keyframes bob {
+            0%,100% { transform: translateY(0); }
+            50%     { transform: translateY(-12px); }
+        }
+
+        .letter {
+            position: fixed; top: 50%; left: 50%;
+            transform: translate(-50%,-50%) scale(0.8);
+            width: min(340px, 88vw); max-height: 82vh; overflow-y: auto;
+            background: #FFF8F0; color: #2C1810;
+            padding: 32px 26px; border-radius: 10px;
+            font-family: 'Playfair Display', serif; font-size: 15px; line-height: 1.9;
+            box-shadow: 2px 3px 0 #E8D5B8, -1px -1px 0 #F0E0C8, 0 12px 50px rgba(0,0,0,0.3);
+            opacity: 0; will-change: transform, opacity; z-index: 30;
+        }
+        .letter-line { opacity: 0; will-change: opacity; margin-left: 2px; }
+        .letter-shimmer {
+            position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,215,0,0.12), transparent);
+            pointer-events: none; z-index: 5;
+        }
+        .letter .close-btn {
+            display: block; margin: 24px auto 0; padding: 10px 28px;
+            background: rgba(44,24,16,0.08); border: 1px solid rgba(44,24,16,0.15);
+            border-radius: 25px; color: #2C1810;
+            font-family: 'DM Sans', sans-serif; font-size: 13px; cursor: pointer;
+            transition: background 0.2s;
+        }
+        .letter .close-btn:hover { background: rgba(44,24,16,0.18); }
+
+        .envelope-hint {
+            margin-top: 24px; font-size: 14px; opacity: 0; animation: pulse 2s ease-in-out infinite;
+            cursor: pointer; user-select: none;
+            transition: transform 0.2s, color 0.2s;
+        }
+        .envelope-hint:hover {
+            transform: scale(1.1);
+            color: var(--gold);
+        }
+
+        /* ===== FINAL ===== */
+        #screenFinal h1 {
+            font-size: clamp(30px, 7vw, 56px); text-align: center;
+            background: linear-gradient(135deg, var(--gold), var(--rose), var(--gold));
+            background-size: 200% auto;
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+            animation: shimmer 3s linear infinite;
+        }
+        .final-gift {
+            margin-top: 30px; will-change: transform;
+            animation: floatGift 4s ease-in-out infinite;
+            filter: drop-shadow(0 8px 25px rgba(255,215,0,0.3));
+        }
+        @keyframes floatGift {
+            0%,100% { transform: translateY(0) rotate(0deg); }
+            25%     { transform: translateY(-18px) rotate(3deg); }
+            75%     { transform: translateY(-6px) rotate(-3deg); }
+        }
+
+        /* ===== CONFETTI ===== */
+        #confetti-container {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 100; overflow: hidden;
+        }
+        .confetti-piece { position: absolute; will-change: transform, opacity; }
+
+        .white-flash {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: white; z-index: 50; pointer-events: none; opacity: 0;
+        }
+
+        @keyframes rainbowPulse {
+            0%   { background-color: rgba(255,105,180,0.04); }
+            25%  { background-color: rgba(255,215,0,0.04); }
+            50%  { background-color: rgba(200,162,255,0.04); }
+            75%  { background-color: rgba(152,251,152,0.04); }
+            100% { background-color: rgba(255,105,180,0.04); }
+        }
+        .rainbow-bg { animation: rainbowPulse 5s ease-in-out infinite; }
+
+        @media (max-width: 420px) {
+            #box1 .gift-box-body { width: 220px; height: 155px; }
+            #box1 .gift-box-lid  { width: 230px; height: 34px; }
+            #box2 .gift-box-body { width: 175px; height: 120px; }
+            #box2 .gift-box-lid  { width: 185px; height: 30px; }
+            #box3 .gift-box-body { width: 135px; height: 90px; }
+            #box3 .gift-box-lid  { width: 145px; height: 25px; }
+            #box4 .gift-box-body { width: 100px; height: 65px; }
+            #box4 .gift-box-lid  { width: 110px; height: 22px; }
+            .dining-table { width: 170px; height: 95px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- ===== RIBBON OPENING OVERLAY ===== -->
+    <div class="ribbon-overlay" id="ribbonOverlay">
+        <div class="ribbon-left" id="ribbonLeft"></div>
+        <div class="ribbon-right" id="ribbonRight"></div>
+        <div class="ribbon-center-line" id="ribbonCenterLine"></div>
+        <div class="ribbon-bow" id="ribbonBow">🎀</div>
+        <div class="ribbon-text" id="ribbonText">A Special Gift Awaits...</div>
+    </div>
+
+    <!-- ===== SAD "NO" OVERLAY ===== -->
+    <div class="sad-overlay" id="sadOverlay">
+        <div class="sad-emoji">😢</div>
+        <div class="sad-text">Why not?</div>
+        <button class="btn-back" id="backBtn">Go Back 💝</button>
+    </div>
+
+    <canvas id="particles"></canvas>
+    <div id="confetti-container"></div>
+    <div class="white-flash" id="whiteFlash"></div>
+
+    <!-- ===== SCREEN 1: THE GATE ===== -->
+    <section class="screen active" id="screen1">
+        <div class="sparkle-container" id="gateSparkles"></div>
+        <svg class="gift-svg" id="giftSvg" viewBox="0 0 200 200">
+            <defs>
+                <linearGradient id="bxG" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="rgba(255,255,255,0.18)"/>
+                    <stop offset="100%" stop-color="rgba(0,0,0,0.12)"/>
+                </linearGradient>
+            </defs>
+            <rect x="35" y="85" width="130" height="95" rx="6" fill="#c41e3a"/>
+            <rect x="35" y="85" width="130" height="95" rx="6" fill="url(#bxG)"/>
+            <rect x="27" y="64" width="146" height="28" rx="5" fill="#d42f4e"/>
+            <rect x="27" y="64" width="146" height="28" rx="5" fill="url(#bxG)"/>
+            <rect x="90" y="64" width="20" height="116" fill="#FFD700" rx="2"/>
+            <rect x="35" y="118" width="130" height="16" fill="#FFD700" rx="2"/>
+            <ellipse cx="86" cy="60" rx="20" ry="13" fill="#FFD700"/>
+            <ellipse cx="114" cy="60" rx="20" ry="13" fill="#FFD700"/>
+            <ellipse cx="86" cy="60" rx="20" ry="13" fill="rgba(255,255,255,0.15)"/>
+            <circle cx="100" cy="60" r="7" fill="#B8860B"/>
+        </svg>
+        <h1 id="gateTitle">Someone sent you a gift... 🎁</h1>
+        <p class="subtitle" id="gateSub">Would you like to open it?</p>
+        <div class="btn-group" id="gateBtns">
+            <button class="btn-pill btn-yes" id="yesBtn1">YES! 🎉</button>
+            <button class="btn-pill btn-no" id="noBtn1">Nah... 😏</button>
+        </div>
+    </section>
+
+    <!-- ===== SCREEN 2: THE GIFTS ===== -->
+    <section class="screen" id="screen2">
+        <div class="speech-bubble" id="speechBubble" style="opacity:0;"></div>
+        <div class="box-tower" id="boxTower">
+            <div class="gift-box-wrapper" id="box4" style="opacity:0;">
+                <div class="gift-box-lid"><div class="bow"><div class="bow-center"></div></div><div class="ribbon-v"></div></div>
+                <div class="gift-box-body"><div class="ribbon-v"></div><div class="ribbon-h"></div></div>
+            </div>
+            <div class="gift-box-wrapper" id="box3" style="opacity:0;">
+                <div class="gift-box-lid"><div class="bow"><div class="bow-center"></div></div><div class="ribbon-v"></div></div>
+                <div class="gift-box-body"><div class="ribbon-v"></div><div class="ribbon-h"></div></div>
+            </div>
+            <div class="gift-box-wrapper" id="box2" style="opacity:0;">
+                <div class="gift-box-lid"><div class="bow"><div class="bow-center"></div></div><div class="ribbon-v"></div></div>
+                <div class="gift-box-body"><div class="ribbon-v"></div><div class="ribbon-h"></div></div>
+            </div>
+            <div class="gift-box-wrapper" id="box1" style="opacity:0;">
+                <div class="gift-box-lid"><div class="bow"><div class="bow-center"></div></div><div class="ribbon-v"></div></div>
+                <div class="gift-box-body"><div class="ribbon-v"></div><div class="ribbon-h"></div></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== SCREEN 3: CAKE SCENE ===== -->
+    <section class="screen" id="screen3">
+        <div class="birthday-text" id="birthdayText">🎂 Happy Birthday! 🎂</div>
+        <div class="scene-container" id="sceneContainer">
+            <div class="dining-table" id="diningTable">
+                <div class="table-leg"></div>
+                <div class="table-leg"></div>
+            </div>
+
+            <div class="person idle" id="person0">
+                <div class="person-bubble" id="bubble0">HAP-</div>
+                <div class="person-head"><div class="person-hair" style="background:#3E1F0A;"></div></div>
+                <div class="person-body" style="background:linear-gradient(180deg,#FF6B6B,#E05555);"></div>
+                <div class="person-arm-l" style="background:#FF6B6B;position:absolute;width:7px;height:4px;border-radius:2px;top:20px;left:-3px;transform:rotate(-25deg);"></div>
+                <div class="person-arm-r" style="background:#FF6B6B;position:absolute;width:7px;height:4px;border-radius:2px;top:20px;right:-3px;transform:rotate(25deg);"></div>
+            </div>
+            <div class="person idle" id="person1">
+                <div class="person-bubble" id="bubble1">PY</div>
+                <div class="person-head"><div class="person-hair" style="background:#1A0E08;"></div></div>
+                <div class="person-body" style="background:linear-gradient(180deg,#4ECDC4,#3BB5AD);"></div>
+                <div class="person-arm-l" style="background:#4ECDC4;position:absolute;width:7px;height:4px;border-radius:2px;top:20px;left:-3px;transform:rotate(-25deg);"></div>
+                <div class="person-arm-r" style="background:#4ECDC4;position:absolute;width:7px;height:4px;border-radius:2px;top:20px;right:-3px;transform:rotate(25deg);"></div>
+            </div>
+            <div class="person idle" id="person2">
+                <div class="person-bubble" id="bubble2">BIRTH-</div>
+                <div class="person-head"><div class="person-hair" style="background:#8B6914;"></div></div>
+                <div class="person-body" style="background:linear-gradient(180deg,#A78BFA,#8B6FE0);"></div>
+                <div class="person-arm-l" style="background:#A78BFA;position:absolute;width:7px;height:4px;border-radius:2px;top:20px;left:-3px;transform:rotate(-25deg);"></div>
+                <div class="person-arm-r" style="background:#A78BFA;position:absolute;width:7px;height:4px;border-radius:2px;top:20px;right:-3px;transform:rotate(25deg);"></div>
+            </div>
+            <div class="person idle" id="person3">
+                <div class="person-bubble" id="bubble3">DAY</div>
+                <div class="person-head"><div class="person-hair" style="background:#0D0D0D;"></div></div>
+                <div class="person-body" style="background:linear-gradient(180deg,#F093FB,#D477E0);"></div>
+                <div class="person-arm-l" style="background:#F093FB;position:absolute;width:7px;height:4px;border-radius:2px;top:20px;left:-3px;transform:rotate(-25deg);"></div>
+                <div class="person-arm-r" style="background:#F093FB;position:absolute;width:7px;height:4px;border-radius:2px;top:20px;right:-3px;transform:rotate(25deg);"></div>
+            </div>
+            <div class="person idle" id="person4">
+                <div class="person-bubble" id="bubble4">TO</div>
+                <div class="person-head"><div class="person-hair" style="background:#4A2C0A;"></div></div>
+                <div class="person-body" style="background:linear-gradient(180deg,#45B7D1,#349BB5);"></div>
+                <div class="person-arm-l" style="background:#45B7D1;position:absolute;width:7px;height:4px;border-radius:2px;top:20px;left:-3px;transform:rotate(-25deg);"></div>
+                <div class="person-arm-r" style="background:#45B7D1;position:absolute;width:7px;height:4px;border-radius:2px;top:20px;right:-3px;transform:rotate(25deg);"></div>
+            </div>
+            <div class="person idle" id="person5">
+                <div class="person-bubble" id="bubble5">YOU!</div>
+                <div class="person-head"><div class="person-hair" style="background:#2C1810;"></div></div>
+                <div class="person-body" style="background:linear-gradient(180deg,#FFA07A,#E08A64);"></div>
+                <div class="person-arm-l" style="background:#FFA07A;position:absolute;width:7px;height:4px;border-radius:2px;top:20px;left:-3px;transform:rotate(-25deg);"></div>
+                <div class="person-arm-r" style="background:#FFA07A;position:absolute;width:7px;height:4px;border-radius:2px;top:20px;right:-3px;transform:rotate(25deg);"></div>
+            </div>
+
+            <div class="cake-area" id="cakeArea">
+                <div class="cake" id="cake">
+                    <div class="candle"><div class="flame"></div></div>
+                    <div class="candle"><div class="flame"></div></div>
+                    <div class="candle"><div class="flame"></div></div>
+                    <div class="frosting frosting-top"></div>
+                    <div class="cake-top"></div>
+                    <div class="frosting frosting-mid"></div>
+                    <div class="drip" style="left:10px;top:34px;height:12px;"></div>
+                    <div class="drip" style="left:30px;top:34px;height:8px;"></div>
+                    <div class="drip" style="left:55px;top:34px;height:14px;"></div>
+                    <div class="cake-bottom"></div>
+                </div>
+            </div>
+
+            <div class="cake-slice" id="cakeSlice"></div>
+            <div class="plate" id="plate"></div>
+
+            <div class="knife" id="knife">
+                <div class="knife-blade"></div>
+                <div class="knife-handle"></div>
+            </div>
+        </div>
+        <div class="drag-hint" id="dragHint">🔪 Drag the knife onto the cake!</div>
+    </section>
+
+    <!-- ===== SCREEN 4: RATING ===== -->
+    <section class="screen" id="screen4">
+        <h2 style="font-size:clamp(22px,5vw,36px);text-align:center;padding:0 20px;">Did you like the gift? 💕</h2>
+        <div class="stars-container" id="starsContainer">
+            <button class="star-btn" data-star="1">⭐</button>
+            <button class="star-btn" data-star="2">⭐</button>
+            <button class="star-btn" data-star="3">⭐</button>
+            <button class="star-btn" data-star="4">⭐</button>
+            <button class="star-btn" data-star="5">⭐</button>
+        </div>
+        <div class="btn-group">
+            <button class="btn-pill btn-yes" id="yesBtn4">YES! 💕</button>
+            <button class="btn-pill btn-no" id="noBtn4">Nope 😏</button>
+        </div>
+    </section>
+
+    <!-- ===== SCREEN 5: LETTER ===== -->
+    <section class="screen" id="screen5">
+        <h2 id="screen5Title" style="font-size:clamp(18px,4vw,28px);text-align:center;padding:0 20px;">There's one more thing... 💌</h2>
+        <div class="envelope-wrapper" id="envelopeWrapper">
+            <div class="envelope" id="envelope">
+                <div class="envelope-inner"></div>
+                <div class="envelope-flap" id="envelopeFlap"></div>
+                <div class="envelope-body"></div>
+                <div class="envelope-seal">💌</div>
+            </div>
+        </div>
+        <p class="envelope-hint" id="envelopeHint" onclick="document.getElementById('envelopeWrapper').click()">Tap to open</p>
+
+        <div class="letter" id="letter">
+            <div class="letter-shimmer" id="letterShimmer"></div>
+            <div class="letter-line" style="font-size:17px;font-weight:700;">Happy birthday 💕</div>
+            <br>
+            <div class="letter-line">Today is your day — and I wanted it to make it special.</div>
+            <br>
+            <div class="letter-line" style="font-weight:600;">May this year bring you:</div>
+            <div class="letter-line">✨ Dreams that finally come true</div>
+            <div class="letter-line">🌸 Moments that take your breath away</div>
+            <div class="letter-line">💪 Strength to conquer everything you set your mind to</div>
+            <div class="letter-line">😂 Laughter so loud it fills every room</div>
+            <br>
+            <div class="letter-line">You deserve nothing but the absolute best.</div>
+            <br>
+            <div class="letter-line">May Allah Bring lots of blessings for you in every year every birthday 🤲</div>
+            <br>
+            <div class="letter-line" style="font-style:italic;font-size:13px;opacity:0.8;">hope you liked it 🍰</div>
+            <div class="letter-line" style="font-weight:700;">From Shayan 🎁</div>
+            <button class="close-btn letter-line" id="closeLetterBtn">Close ✉️</button>
+        </div>
+    </section>
+
+    <!-- ===== FINAL SCREEN ===== -->
+    <section class="screen" id="screenFinal">
+        <h1>Happy Birthday ✨</h1>
+        <svg class="final-gift" viewBox="0 0 200 200" width="100" height="100">
+            <rect x="35" y="85" width="130" height="95" rx="6" fill="#c41e3a"/>
+            <rect x="27" y="64" width="146" height="28" rx="5" fill="#d42f4e"/>
+            <rect x="90" y="64" width="20" height="116" fill="#FFD700" rx="2"/>
+            <rect x="35" y="118" width="130" height="16" fill="#FFD700" rx="2"/>
+            <ellipse cx="86" cy="60" rx="20" ry="13" fill="#FFD700"/>
+            <ellipse cx="114" cy="60" rx="20" ry="13" fill="#FFD700"/>
+            <circle cx="100" cy="60" r="7" fill="#B8860B"/>
+        </svg>
+    </section>
+
+    <script>
+    (function(){
+        'use strict';
+
+        // ===== RIBBON OPENING ANIMATION =====
+        function playRibbonOpening() {
+            const overlay = document.getElementById('ribbonOverlay');
+            const left = document.getElementById('ribbonLeft');
+            const right = document.getElementById('ribbonRight');
+            const centerLine = document.getElementById('ribbonCenterLine');
+            const bow = document.getElementById('ribbonBow');
+            const ribbonText = document.getElementById('ribbonText');
+
+            // Initial state
+            gsap.set([left, right], { scaleX: 1 });
+            gsap.set(bow, { scale: 0, opacity: 0, rotation: 0 });
+            gsap.set(ribbonText, { opacity: 0 });
+            gsap.set(centerLine, { scaleY: 0, transformOrigin: 'top center' });
+
+            const tl = gsap.timeline();
+
+            // 1. Center line draws down
+            tl.to(centerLine, { scaleY: 1, duration: 0.6, ease: 'power2.inOut' })
+            // 2. Bow appears with bounce
+              .to(bow, { scale: 1, opacity: 1, rotation: 360, duration: 0.7, ease: 'back.out(1.7)' }, '-=0.2')
+            // 3. Text fades in
+              .to(ribbonText, { opacity: 1, duration: 0.5, ease: 'power2.out' }, '-=0.3')
+            // 4. Hold for a moment
+              .to({}, { duration: 1.0 })
+            // 5. Bow spins and shrinks
+              .to(bow, { scale: 0, opacity: 0, rotation: 720, duration: 0.5, ease: 'power2.in' })
+              .to(ribbonText, { opacity: 0, duration: 0.3, ease: 'power2.in' }, '-=0.4')
+            // 6. Center line disappears
+              .to(centerLine, { opacity: 0, duration: 0.3 })
+            // 7. Ribbons open to reveal the website
+              .to(left, { xPercent: -100, duration: 1.0, ease: 'power3.inOut' }, '-=0.1')
+              .to(right, { xPercent: 100, duration: 1.0, ease: 'power3.inOut' }, '<')
+            // 8. Remove overlay
+              .to(overlay, { opacity: 0, duration: 0.3, onComplete: () => {
+                  overlay.style.display = 'none';
+                  overlay.style.pointerEvents = 'none';
+              }});
+        }
+
+        // Play ribbon animation on load
+        playRibbonOpening();
+
+        // ===== PARTICLE BACKGROUND =====
+        const cvs = document.getElementById('particles');
+        const pCtx = cvs.getContext('2d');
+        let pts = [];
+
+        function resizeCvs(){ cvs.width = innerWidth; cvs.height = innerHeight; }
+        function initPts(){
+            resizeCvs(); pts = [];
+            const n = Math.min(70, Math.floor(innerWidth / 7));
+            for(let i=0;i<n;i++) pts.push({
+                x: Math.random()*cvs.width, y: Math.random()*cvs.height,
+                r: Math.random()*1.8+0.4,
+                vy: -(Math.random()*0.35+0.08),
+                vx: (Math.random()-0.5)*0.15,
+                o: Math.random()*0.055+0.015,
+                c: Math.random()>0.5?'255,215,0':'232,180,184'
+            });
+        }
+        function drawPts(){
+            pCtx.clearRect(0,0,cvs.width,cvs.height);
+            for(const p of pts){
+                p.y+=p.vy; p.x+=p.vx;
+                if(p.y<-10){p.y=cvs.height+10; p.x=Math.random()*cvs.width;}
+                if(p.x<0)p.x=cvs.width; if(p.x>cvs.width)p.x=0;
+                pCtx.beginPath(); pCtx.arc(p.x,p.y,p.r,0,Math.PI*2);
+                pCtx.fillStyle=`rgba(${p.c},${p.o})`; pCtx.fill();
+            }
+            requestAnimationFrame(drawPts);
+        }
+        addEventListener('resize', resizeCvs);
+        initPts(); drawPts();
+
+        // ===== SPARKLES =====
+        function spawnSparkles(container, n){
+            for(let i=0;i<n;i++){
+                const s=document.createElement('div'); s.className='sparkle';
+                container.appendChild(s); loopSparkle(s, container);
+            }
+        }
+        function loopSparkle(el, c){
+            const a=Math.random()*Math.PI*2, d=25+Math.random()*85;
+            const cx=c.offsetWidth/2, cy=c.offsetHeight/2;
+            gsap.set(el,{x:cx,y:cy,opacity:0,scale:0});
+            gsap.to(el,{
+                x:cx+Math.cos(a)*d, y:cy+Math.sin(a)*d,
+                opacity:.9, scale:.6+Math.random(),
+                duration:.5+Math.random()*.5, ease:'power2.out',
+                onComplete:()=>gsap.to(el,{opacity:0,scale:0,duration:.35,onComplete:()=>loopSparkle(el,c)})
+            });
+        }
+
+        // ===== CONFETTI =====
+        const cColors=['#FF69B4','#FFD700','#C8A2FF','#98FB98','#FF7F50'];
+        function boom(count,dur){
+            const box=document.getElementById('confetti-container');
+            for(let i=0;i<count;i++){
+                const p=document.createElement('div'); p.className='confetti-piece';
+                const col=cColors[~~(Math.random()*cColors.length)];
+                const sz=6+Math.random()*7;
+                const circ=Math.random()>.5;
+                Object.assign(p.style,{
+                    background:col, width:sz+'px', height:(circ?sz:sz+Math.random()*6)+'px',
+                    borderRadius:circ?'50%':'2px',
+                    left:Math.random()*100+'%', top:'-15px'
+                });
+                box.appendChild(p);
+                gsap.to(p,{
+                    y:innerHeight+60, x:(Math.random()-.5)*350,
+                    rotation:Math.random()*900-450, opacity:0,
+                    duration:(dur||3)+Math.random()*3,
+                    delay:Math.random()*1.2, ease:'power1.in',
+                    onComplete:()=>p.remove()
+                });
+            }
+        }
+
+        // ===== NO BUTTON — SHOW SAD SCREEN =====
+        function setupNoButton(btn) {
+            btn.addEventListener('click', () => {
+                const sadOverlay = document.getElementById('sadOverlay');
+                sadOverlay.classList.add('show');
+                gsap.fromTo(sadOverlay, {opacity:0}, {opacity:1, duration:0.5, ease:'power2.out'});
+            });
+        }
+
+        // Back button from sad screen
+        document.getElementById('backBtn').addEventListener('click', () => {
+            const sadOverlay = document.getElementById('sadOverlay');
+            gsap.to(sadOverlay, {opacity:0, duration:0.4, ease:'power2.in', onComplete: () => {
+                sadOverlay.classList.remove('show');
+            }});
+        });
+
+        // Keep flee for screen 4 No button
+        function setupFlee(btn){
+            let fleeing=false;
+            const flee=(cx,cy)=>{
+                if(fleeing)return;
+                const r=btn.getBoundingClientRect();
+                const bx=r.left+r.width/2, by=r.top+r.height/2;
+                const dx=bx-cx, dy=by-cy, dist=Math.hypot(dx,dy);
+                if(dist<100){
+                    fleeing=true;
+                    const ang=Math.atan2(dy,dx);
+                    let nx=bx+Math.cos(ang)*130, ny=by+Math.sin(ang)*130;
+                    const m=25;
+                    nx=Math.max(m+r.width/2, Math.min(innerWidth-m-r.width/2, nx));
+                    ny=Math.max(m+r.height/2, Math.min(innerHeight-m-r.height/2, ny));
+                    btn.style.position='fixed'; btn.style.zIndex='5';
+                    gsap.to(btn,{
+                        left:nx-r.width/2, top:ny-r.height/2,
+                        duration:.3, ease:'power2.out',
+                        onComplete:()=>{fleeing=false;}
+                    });
+                }
+            };
+            document.addEventListener('mousemove',e=>flee(e.clientX,e.clientY));
+            btn.addEventListener('touchstart',e=>{
+                e.preventDefault();
+                const t=e.touches[0]; flee(t.clientX,t.clientY);
+            },{passive:false});
+            btn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();});
+        }
+
+        // ===== SCREEN TRANSITIONS =====
+        function showScreen(toId, fromId){
+            const from=document.getElementById(fromId);
+            const to=document.getElementById(toId);
+            if(from){
+                gsap.to(from,{opacity:0,duration:.6,ease:'power2.inOut',
+                    onComplete:()=>{from.classList.remove('active');from.style.pointerEvents='none';}
+                });
+            }
+            to.classList.add('active'); to.style.pointerEvents='auto';
+            gsap.fromTo(to,{opacity:0},{opacity:1,duration:.6,ease:'power2.inOut',delay:.35});
+        }
+
+        // ===== SCREEN 1 =====
+        (function initS1(){
+            const svg=document.getElementById('giftSvg');
+            gsap.fromTo(svg,{y:-250,opacity:0},{y:0,opacity:1,duration:1.6,ease:'bounce.out',delay:.4});
+
+            const sc=document.getElementById('gateSparkles');
+            gsap.set(sc,{left:'50%',top:'35%',xPercent:-50,yPercent:-50});
+            setTimeout(()=>spawnSparkles(sc,14),900);
+
+            gsap.fromTo('#gateTitle',{y:30,opacity:0},{y:0,opacity:1,duration:.8,delay:1.3,ease:'power2.out'});
+            gsap.fromTo('#gateSub',{y:20,opacity:0},{y:0,opacity:1,duration:.8,delay:1.6,ease:'power2.out'});
+            gsap.fromTo('#gateBtns',{y:20,opacity:0},{y:0,opacity:1,duration:.8,delay:1.9,ease:'power2.out'});
+
+            document.getElementById('yesBtn1').addEventListener('click',()=>{
+                showScreen('screen2','screen1');
+                setTimeout(initS2,650);
+            });
+            setupNoButton(document.getElementById('noBtn1'));
+        })();
+
+        // ===== SCREEN 2 — GIFT BOXES =====
+        let curBox=1;
+        const msgs={
+            1:"Oops... I totally forgot to put something in here! 😅",
+            2:"Wait wait wait... I swear I put something in there! 🤔",
+            3:"Okay okay, I PROMISE this is the last one! 🙈"
+        };
+
+        function initS2(){
+            ['box4','box3','box2','box1'].forEach((id,i)=>{
+                gsap.fromTo('#'+id,{y:120,opacity:0},{y:0,opacity:1,duration:.65,delay:.18*i,ease:'back.out(1.6)'});
+            });
+            document.getElementById('boxTower').addEventListener('click', openBox);
+        }
+
+        function openBox(){
+            if(curBox>4)return;
+            const el=document.getElementById('box'+curBox);
+            if(!el)return;
+            const lid=el.querySelector('.gift-box-lid');
+            const body=el.querySelector('.gift-box-body');
+
+            if(curBox<4){
+                gsap.to(lid,{y:-90,rotation:18,opacity:0,duration:.7,ease:'power2.out'});
+                gsap.to(body,{scaleX:1.4,scaleY:.2,opacity:0,duration:.55,delay:.3,ease:'power2.in',
+                    onComplete:()=>{el.style.display='none';}
+                });
+                // speech
+                const bub=document.getElementById('speechBubble');
+                bub.textContent=msgs[curBox];
+                gsap.fromTo(bub,{opacity:0,y:8},{opacity:1,y:0,duration:.45,delay:.5});
+                gsap.to(bub,{opacity:0,duration:.4,delay:2.8});
+                // bounce next
+                const next=document.getElementById('box'+(curBox+1));
+                if(next) gsap.fromTo(next,{scale:.6},{scale:1,duration:.55,delay:.6,ease:'back.out(2.2)'});
+                curBox++;
+            } else {
+                // dramatic Box 4
+                const fl=document.getElementById('whiteFlash');
+                gsap.to(fl,{opacity:.9,duration:.12,onComplete:()=>gsap.to(fl,{opacity:0,duration:.55})});
+                gsap.to(lid,{y:-140,rotation:30,opacity:0,duration:.85,ease:'power3.out'});
+                gsap.to(body,{scale:1.6,opacity:0,duration:.7,delay:.2,ease:'power2.in'});
+                curBox++;
+                setTimeout(()=>{showScreen('screen3','screen2'); setTimeout(initS3,650);},900);
+            }
+        }
+
+        // ===== SCREEN 3 — CAKE SCENE =====
+        let cakeCut=false;
+
+        function initS3(){
+            const sc=document.getElementById('sceneContainer');
+            positionScene();
+            gsap.fromTo(sc,{scale:.25,opacity:0},{scale:1,opacity:1,duration:1.1,ease:'back.out(1.3)'});
+            gsap.fromTo('#dragHint',{opacity:0},{opacity:1,duration:.6,delay:1});
+            setupKnife();
+        }
+
+        function positionScene(){
+            const sc=document.getElementById('sceneContainer');
+            const W=sc.offsetWidth||350, H=sc.offsetHeight||400;
+            const tbl=document.getElementById('diningTable');
+            const tblW=tbl.offsetWidth||200, tblH=tbl.offsetHeight||110;
+            const tcx=W/2, tcy=H*0.52;
+
+            // People around the table
+            const angles=[-90,-30,30,90,150,210];
+            const radius=(tblW/2)+28;
+            for(let i=0;i<6;i++){
+                const p=document.getElementById('person'+i);
+                const a=angles[i]*Math.PI/180;
+                p.style.left=(tcx+Math.cos(a)*radius-15)+'px';
+                p.style.top=(tcy+Math.sin(a)*(radius*.7)-20)+'px';
+            }
+
+            // Cake on table
+            const ca=document.getElementById('cakeArea');
+            ca.style.left='50%'; ca.style.transform='translateX(-50%)';
+            ca.style.top=(tcy-80)+'px';
+
+            // Knife to the right of cake
+            const kn=document.getElementById('knife');
+            kn.style.left=(tcx+65)+'px';
+            kn.style.top=(tcy-28)+'px';
+
+            // Plate
+            const pl=document.getElementById('plate');
+            pl.style.left=(tcx+85)+'px';
+            pl.style.top=(tcy+15)+'px';
+
+            // Slice start pos
+            const sl=document.getElementById('cakeSlice');
+            sl.style.left=(tcx+5)+'px';
+            sl.style.top=(tcy-50)+'px';
+        }
+
+        function setupKnife(){
+            const knife=document.getElementById('knife');
+            const cakeEl=document.getElementById('cakeArea');
+
+            Draggable.create(knife,{
+                type:'x,y', bounds:'#sceneContainer',
+                onDrag:function(){ if(!cakeCut && this.hitTest(cakeEl,'25%')) cutCake(); },
+                onDragEnd:function(){ if(!cakeCut && this.hitTest(cakeEl,'20%')) cutCake(); }
+            });
+        }
+
+        function cutCake(){
+            if(cakeCut)return; cakeCut=true;
+            const knife=document.getElementById('knife');
+            const cakeEl=document.getElementById('cakeArea');
+            const sc=document.getElementById('sceneContainer');
+            const cR=cakeEl.getBoundingClientRect(), sR=sc.getBoundingClientRect();
+            const kcx=cR.left-sR.left+cR.width/2-28;
+            const kcy=cR.top-sR.top-8;
+
+            // Kill existing draggable
+            if(knife._gsap) gsap.killTweensOf(knife);
+
+            // Move knife to cut position
+            gsap.to(knife,{
+                x:0, y:0, left:kcx, top:kcy, rotation:-90,
+                duration:.45, ease:'power2.inOut',
+                onComplete:()=>{
+                    gsap.to(knife,{
+                        top:kcy+70, duration:.75, ease:'power2.in',
+                        onComplete:()=>gsap.to(knife,{opacity:.25,duration:.3})
+                    });
+                }
+            });
+
+            // Show slice separating
+            setTimeout(()=>{
+                const sl=document.getElementById('cakeSlice');
+                gsap.to(sl,{opacity:1, x:35, y:8, duration:.65, ease:'power2.out'});
+
+                // Show plate
+                gsap.to('#plate',{opacity:1,duration:.5,delay:.2});
+
+                // Draggable slice
+                Draggable.create(sl,{
+                    type:'x,y', bounds:'#sceneContainer',
+                    onDragEnd:function(){
+                        if(this.hitTest('#plate','30%')){
+                            const pR=document.getElementById('plate').getBoundingClientRect();
+                            const sR2=sc.getBoundingClientRect();
+                            gsap.to(sl,{
+                                left:pR.left-sR2.left+10, top:pR.top-sR2.top-16,
+                                x:0,y:0,scale:.75,duration:.3,ease:'power2.out'
+                            });
+                            // Sparkle burst on plate
+                            for(let i=0;i<10;i++){
+                                const sp=document.createElement('div'); sp.className='sparkle';
+                                sp.style.cssText=`position:fixed;left:${pR.left+pR.width/2}px;top:${pR.top}px;z-index:200;`;
+                                document.body.appendChild(sp);
+                                const ang=(i/10)*Math.PI*2;
+                                gsap.to(sp,{x:Math.cos(ang)*35,y:Math.sin(ang)*35,opacity:0,duration:.55,ease:'power2.out',
+                                    onComplete:()=>sp.remove()});
+                            }
+                        }
+                    }
+                });
+            },1000);
+
+            // People celebrate
+            setTimeout(()=>{
+                for(let i=0;i<6;i++){
+                    const p=document.getElementById('person'+i);
+                    p.classList.remove('idle');
+                    // Jump
+                    gsap.to(p,{y:-35,duration:.28,delay:i*.1,ease:'power2.out',yoyo:true,repeat:1});
+                    // Speech bubble
+                    const bub=document.getElementById('bubble'+i);
+                    gsap.to(bub,{opacity:1,y:-6,duration:.3,delay:.6+i*.2,ease:'back.out(2)'});
+                    // Wiggle dance
+                    setTimeout(()=>{p.style.animation='wiggle .45s ease-in-out infinite';},900+i*100);
+                }
+            },1100);
+
+            // Confetti!
+            setTimeout(()=>boom(220,5),1200);
+
+            // Rainbow pulse
+            setTimeout(()=>document.getElementById('screen3').classList.add('rainbow-bg'),1200);
+
+            // Birthday text
+            gsap.to('#birthdayText',{opacity:1,duration:.8,delay:.4,ease:'power2.out'});
+
+            // Hide hint
+            gsap.to('#dragHint',{opacity:0,duration:.3});
+
+            // Transition to Screen 4
+            setTimeout(()=>{showScreen('screen4','screen3'); initS4();},5500);
+        }
+
+        // ===== SCREEN 4 — RATING =====
+        function initS4(){
+            let rated=false;
+            const stars=document.querySelectorAll('.star-btn');
+            const proceed=()=>{
+                if(rated)return; rated=true;
+                boom(90,2.5);
+                setTimeout(()=>{showScreen('screen5','screen4'); setTimeout(initS5,650);},1300);
+            };
+
+            stars.forEach(s=>{
+                s.addEventListener('click',()=>{
+                    const v=+s.dataset.star;
+                    stars.forEach((st,i)=>{ if(i<v) st.classList.add('active'); });
+                    proceed();
+                });
+            });
+
+            document.getElementById('yesBtn4').addEventListener('click',()=>{
+                stars.forEach(s=>s.classList.add('active'));
+                proceed();
+            });
+
+            setupFlee(document.getElementById('noBtn4'));
+        }
+
+        // ===== SCREEN 5 — ENVELOPE & LETTER =====
+        let envOpen=false;
+
+        function initS5(){
+            const w=document.getElementById('envelopeWrapper');
+            gsap.fromTo(w,{scale:.4,opacity:0},{scale:1,opacity:1,duration:.85,ease:'back.out(1.6)'});
+            gsap.fromTo('#screen5Title',{y:20,opacity:0},{y:0,opacity:1,duration:.6,delay:.25});
+            gsap.fromTo('#envelopeHint',{opacity:0},{opacity:.65,duration:.6,delay:.55});
+
+            w.addEventListener('click', openEnvelope);
+        }
+
+        function openEnvelope(){
+            if(envOpen)return; envOpen=true;
+            const flap=document.getElementById('envelopeFlap');
+            const letter=document.getElementById('letter');
+            const env=document.getElementById('envelope');
+
+            gsap.to('#envelopeHint',{opacity:0,duration:.25});
+            gsap.to('#screen5Title',{opacity:0,duration:.3});
+
+            // Open flap
+            gsap.to(flap,{rotateX:180,duration:.8,ease:'power2.inOut',
+                onComplete:()=>{
+                    // Shrink envelope, show letter
+                    gsap.to(env,{scale:.5,opacity:.2,y:120,duration:.75,ease:'power2.inOut'});
+                    gsap.to(letter,{opacity:1,scale:1,duration:.8,ease:'power2.out',
+                        onComplete:()=>{
+                            const lines=letter.querySelectorAll('.letter-line');
+                            lines.forEach((l,i)=>{
+                                gsap.fromTo(l,{opacity:0,y:12},{opacity:1,y:0,duration:.5,delay:i*.3,ease:'power2.out'});
+                            });
+                            // Shimmer after all lines
+                            const shimDel=lines.length*.3+.8;
+                            setTimeout(()=>{
+                                gsap.fromTo('#letterShimmer',{left:'-100%'},{left:'200%',duration:1.6,ease:'power2.inOut'});
+                            },shimDel*1000);
+                        }
+                    });
+                }
+            });
+
+            document.getElementById('closeLetterBtn').addEventListener('click', closeLetter);
+        }
+
+        function closeLetter(){
+            const letter=document.getElementById('letter');
+            const env=document.getElementById('envelope');
+            const flap=document.getElementById('envelopeFlap');
+
+            gsap.to(letter,{opacity:0,scale:.8,y:60,duration:.55,ease:'power2.in'});
+            gsap.to(env,{scale:1,opacity:1,y:0,duration:.5,delay:.4,ease:'power2.out'});
+            gsap.to(flap,{rotateX:0,duration:.5,delay:.6,ease:'power2.inOut'});
+            gsap.to(env,{opacity:0,scale:.4,duration:.6,delay:1.6,ease:'power2.in'});
+
+            setTimeout(()=>{
+                showScreen('screenFinal','screen5');
+                boom(60,3);
+            },2400);
+        }
+
+    })();
+    </script>
+</body>
+</html>
