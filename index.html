@@ -768,7 +768,7 @@
                 <div class="envelope-seal">💌</div>
             </div>
         </div>
-        <p class="envelope-hint" id="envelopeHint" onclick="document.getElementById('envelopeWrapper').click()">Tap to open</p>
+        <p class="envelope-hint" id="envelopeHint">Tap to open</p>
 
         <div class="letter" id="letter">
             <div class="letter-shimmer" id="letterShimmer"></div>
@@ -1236,11 +1236,13 @@
 
         function initS5(){
             const w=document.getElementById('envelopeWrapper');
+            const hint = document.getElementById('envelopeHint');
             gsap.fromTo(w,{scale:.4,opacity:0},{scale:1,opacity:1,duration:.85,ease:'back.out(1.6)'});
             gsap.fromTo('#screen5Title',{y:20,opacity:0},{y:0,opacity:1,duration:.6,delay:.25});
-            gsap.fromTo('#envelopeHint',{opacity:0},{opacity:.65,duration:.6,delay:.55});
+            gsap.fromTo(hint,{opacity:0},{opacity:.65,duration:.6,delay:.55});
 
             w.addEventListener('click', openEnvelope);
+            hint.addEventListener('click', openEnvelope);
         }
 
         function openEnvelope(){
